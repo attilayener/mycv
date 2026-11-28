@@ -9,7 +9,7 @@ const i18n = createI18n({
   locale: "en",
   messages: {
     en: {
-      sensitive: { tooltip: "Order access via cv{'@'}chlous.top" },
+      sensitive: { tooltip: "Order access via info{'@'}bynico.ch" },
       timeline: { locked_file: "Locked file" },
       actions: {
         openPdf: "Open PDF",
@@ -106,7 +106,7 @@ describe("MediaPreview.vue", () => {
     const locked = wrapper.find(".media-preview__locked");
     expect(locked.exists()).toBe(true);
     expect(locked.attributes("aria-label")).toBe("Locked file");
-    expect(locked.attributes("data-tooltip")).toBe("Order access via cv@chlous.top");
+    expect(locked.attributes("data-tooltip")).toBe("Order access via info@bynico.ch");
     expect(locked.find("svg[data-icon='lock']").exists()).toBe(true);
     wrapper.unmount();
   });
