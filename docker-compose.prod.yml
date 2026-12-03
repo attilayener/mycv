@@ -3,6 +3,7 @@ name: mycv-prod
 services:
   db:
     image: postgres:16-alpine
+    mem_limit: 384m
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-mycv}
       POSTGRES_USER: ${POSTGRES_USER:-mycv}
@@ -15,10 +16,11 @@ services:
       timeout: 5s
       retries: 10
     restart: unless-stopped
-    # No port exposure — internal network only
+    # No port exposure - internal network only
 
   backend:
-    image: ghcr.io/winsc1ence/mycv-backend:latest
+    image: ghcr.io/winsc1ence/mycv-backend:${IMAGE_TAG:?IMAGE_TAG must be set}
+    mem_limit: 768m
     build:
       context: ./backend
       target: runtime
@@ -34,7 +36,7 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     volumes:
       - backend_static:/app/staticfiles
-      - backend_media:/app/media
+      - ./media:/app/media
     depends_on:
       db:
         condition: service_healthy
@@ -49,7 +51,8 @@ services:
     restart: unless-stopped
 
   frontend:
-    image: ghcr.io/winsc1ence/mycv-frontend:latest
+    image: ghcr.io/winsc1ence/mycv-frontend:${IMAGE_TAG:?IMAGE_TAG must be set}
+    mem_limit: 128m
     build:
       context: ./frontend
       target: runtime
@@ -61,7 +64,7 @@ services:
     ports:
       - "127.0.0.1:3000:3000"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/"]
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/ >/dev/null || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -71,4 +74,3 @@ services:
 volumes:
   db_data:
   backend_static:
-  backend_media:

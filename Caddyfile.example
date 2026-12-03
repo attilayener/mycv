@@ -1,13 +1,13 @@
-# Merge this snippet into the existing Caddyfile on your host.
-# Replace your-domain.tld with your actual hostname before reloading Caddy.
+# Merge this snippet into the existing Caddyfile on your host (/etc/caddy/Caddyfile).
+# Replace cv.bynico.ch with your actual hostname before reloading Caddy.
 # See docs/deployment.md for step-by-step instructions.
 
-your-domain.tld {
+cv.bynico.ch {
     encode gzip zstd
 
     header {
-        # Security headers — Caddy layer (complement Django's CSP)
-        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        # Security headers - Caddy layer (complement Django's CSP)
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
         X-Content-Type-Options   "nosniff"
         X-Frame-Options          "DENY"
         Referrer-Policy          "strict-origin-when-cross-origin"
@@ -35,8 +35,13 @@ your-domain.tld {
         reverse_proxy 127.0.0.1:8000
     }
 
-    # Everything else → Vue frontend
+    # Everything else goes to the Vue frontend
     handle {
         reverse_proxy 127.0.0.1:3000
     }
+}
+
+# Old hostname: temporary redirect during the migration (switch to "permanent" after the observation period)
+cv.chlous.top {
+    redir https://cv.bynico.ch{uri} temporary
 }

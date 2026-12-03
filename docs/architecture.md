@@ -152,7 +152,7 @@ Playwright spawns a dedicated backend on port 8001 with `DATABASE_URL=sqlite:///
 | Brute-force login | `django-axes` (5 attempts, 1 h cooldown) + `LoginRateThrottle` (5/min) |
 | Session theft | HttpOnly session cookie, Secure + SameSite=Lax in prod |
 | Clickjacking | `X-Frame-Options: DENY` (Django) + Caddy header |
-| Transport | HSTS (1 year, preload, includeSubDomains) at Caddy + Django |
+| Transport | HSTS (1 year, includeSubDomains, no preload) at Caddy + Django |
 | Secrets in image | `.env` loaded at runtime only; never `COPY`-ed into a Docker layer |
 | Postgres exposure | No port mapping in `docker-compose.prod.yml` |
 
