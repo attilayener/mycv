@@ -13,6 +13,7 @@
     "test:e2e:install": "playwright install chromium",
     "lint": "eslint --max-warnings 0 \"src/**/*.{ts,vue}\" \"tests/**/*.{ts,vue}\"",
     "format": "prettier --write \"src/**/*.{ts,vue,css,html,json}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,vue,css,json}\"",
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {

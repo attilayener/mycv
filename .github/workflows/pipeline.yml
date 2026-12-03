@@ -1,0 +1,101 @@
+name: Pipeline
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  backend:
+    uses: winSC1ENCE/ci-workflows/.github/workflows/lint-test-python.yml@v1
+    with:
+      working-directory: backend
+      python-version: "3.14"
+      black: true
+      mypy-args: .
+      bandit-args: -c pyproject.toml -r apps config
+
+  frontend:
+    uses: winSC1ENCE/ci-workflows/.github/workflows/lint-test-node.yml@v1
+    with:
+      working-directory: frontend
+      node-version: "20"
+      scripts: lint format:check typecheck test build
+
+  # Projektspezifisch: der E2E-Test startet das Django-Backend per uv (siehe frontend/playwright.config.ts).
+  e2e:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - name: Backend-Abhaengigkeiten
+        working-directory: backend
+        run: |
+          uv python install 3.14
+          uv sync --locked --python 3.14
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Frontend-Abhaengigkeiten
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+      - name: Playwright
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - name: Playwright-Report bei Fehler
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: frontend/playwright-report/
+          retention-days: 7
+
+  build:
+    needs: [backend, frontend]
+    permissions:
+      contents: read
+      packages: write
+    uses: winSC1ENCE/ci-workflows/.github/workflows/build-push.yml@v1
+    with:
+      push: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+      images: >-
+        [
+          {"name": "mycv-backend", "context": "backend", "target": "runtime"},
+          {"name": "mycv-frontend", "context": "frontend", "target": "runtime",
+           "build-args": "VITE_SENTRY_DSN=${{ vars.VITE_SENTRY_DSN }}"}
+        ]
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [e2e, build]
+    permissions:
+      contents: read
+    uses: winSC1ENCE/ci-workflows/.github/workflows/deploy-ssh.yml@v1
+    with:
+      app: mycv
+      environment: production
+      compose-file: docker-compose.prod.yml
+      health-path: /api/health/
+      ready-path: /api/ready/
+    secrets:
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
