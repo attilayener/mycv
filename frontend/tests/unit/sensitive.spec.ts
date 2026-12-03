@@ -9,8 +9,8 @@ const i18n = createI18n({
   messages: {
     en: {
       sensitive: {
-        tooltip: "Order access via cv{'@'}chlous.top",
-        ariaLabel: "Sensitive — request access via cv{'@'}chlous.top",
+        tooltip: "Order access via info{'@'}bynico.ch",
+        ariaLabel: "Sensitive - request access via info{'@'}bynico.ch",
       },
     },
   },
@@ -41,7 +41,7 @@ describe("Sensitive.vue", () => {
     const wrapper = mountSensitive(true);
     const chip = wrapper.find(".sensitive__chip");
     expect(chip.exists()).toBe(true);
-    expect(chip.attributes("data-tooltip")).toBe("Order access via cv@chlous.top");
+    expect(chip.attributes("data-tooltip")).toBe("Order access via info@bynico.ch");
     expect(chip.find("svg[data-icon='lock']").exists()).toBe(true);
   });
 
@@ -53,7 +53,7 @@ describe("Sensitive.vue", () => {
   it("sets aria-label on the chip for screen readers", () => {
     const wrapper = mountSensitive(true);
     expect(wrapper.find(".sensitive__chip").attributes("aria-label")).toBe(
-      "Sensitive — request access via cv@chlous.top",
+      "Sensitive - request access via info@bynico.ch",
     );
   });
 

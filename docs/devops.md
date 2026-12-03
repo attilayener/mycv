@@ -1,12 +1,11 @@
 # DevOps Guide — develop, test, merge, release
 
 End-to-end workflow for contributing to `mycv`: how to branch a feature, run and
-test the stack locally, merge via pull request, and push the release tag that
-triggers a production deploy.
+test the stack locally, merge via pull request, and release by merging into `main`,
+which triggers the production deploy.
 
 - **Local dev** → [`Makefile`](../Makefile) targets over Docker Compose.
-- **Quality gates** → [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
-- **Release/deploy** → [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml).
+- **Quality gates, build and deploy** → [`.github/workflows/pipeline.yml`](../.github/workflows/pipeline.yml), which calls the shared workflows of the public repo `winSC1ENCE/ci-workflows` (tag `@v1`).
 - **Host & server ops** → private [`docs/deployment.md`](./deployment.md) (gitignored).
 - **System layout** → [`docs/architecture.md`](./architecture.md).
 
@@ -15,20 +14,20 @@ triggers a production deploy.
 ## 1. Overview
 
 We follow **GitFlow**. Feature work merges into `develop`; releases promote
-`develop` → `main`; a version tag on `main` deploys to production.
+`develop` → `main`; every push to `main` deploys to production.
 
 ```
-feature/<desc> ──PR──▶ develop ──release PR──▶ main ──tag vX.Y.Z──▶ deploy
-   (or fix/<desc>)        │                       │                    │
-                          └── CI gate ────────────┴── CI gate          └── build → GHCR → SSH deploy
+feature/<desc> ──PR──▶ develop ──release PR──▶ main ──merge──▶ deploy
+   (or fix/<desc>)        │                       │               │
+                          └── CI gate ────────────┴── CI gate     └── build → GHCR → SSH deploy
 ```
 
-| Stage     | Action                            | What fires                                    |
-| --------- | --------------------------------- | --------------------------------------------- |
-| Develop   | commit on `feature/*` or `fix/*`  | nothing (local)                               |
-| Integrate | open PR → `develop`               | `ci.yml` — lint, test, build, e2e             |
-| Release   | open PR `develop` → `main`, merge | `ci.yml`                                      |
-| Deploy    | push tag `vX.Y.Z` on `main`       | `deploy.yml` — build → push GHCR → SSH deploy |
+| Stage     | Action                           | What fires                                                   |
+| --------- | -------------------------------- | ------------------------------------------------------------ |
+| Develop   | commit on `feature/*` or `fix/*` | nothing (local)                                              |
+| Integrate | open PR → `develop`              | `pipeline.yml` - lint, test, e2e, build (no push, no deploy) |
+| Release   | open PR `develop` → `main`       | `pipeline.yml` - same gates                                  |
+| Deploy    | merge into `main`                | `pipeline.yml` - gates → push GHCR → SSH deploy              |
 
 > **Branching rules (non-negotiable).** Never commit or push directly to `main`
 > or `develop`. `feature/*` and `fix/*` branch **from** `develop` and merge **back
@@ -84,12 +83,15 @@ backend auto-runs migrations and seeds the CV data:
 make up          # docker compose up --build
 ```
 
-| URL                                 | Service                            |
-| ----------------------------------- | ---------------------------------- |
+| URL | Service |
+| --- | ------- |
+
 | <
+
 >             | Vue frontend (Vite HMR)            |
-| <http://localhost:8000/api/health/> | backend health (`{"status":"ok"}`) |
-| <http://localhost:8000/admin/>      | Django admin                       |
+>
+> | <http://localhost:8000/api/health/> | backend health (`{"status":"ok"}`) |
+> | <http://localhost:8000/admin/> | Django admin |
 
 Postgres is **not** exposed to the host — the backend reaches it over the Docker
 network. Common day-to-day targets:
@@ -130,21 +132,14 @@ git push -u origin feature/<short-description>
 gh pr create --base develop --fill        # or open the PR in the GitHub UI
 ```
 
-`ci.yml` runs on the PR and must be **fully green** before merge:
+`pipeline.yml` runs on the PR (targets `develop` and `main`) and must be **fully green** before merge:
 
-- **Backend** — `ruff`, `black --check`, `mypy`, `bandit`, `pytest` (100% coverage), Python 3.14.
-- **Frontend** — `eslint`, `prettier --check`, `vue-tsc` typecheck, `vitest`, `vite build`, Node 20.
-- **Playwright E2E + a11y** and a **Docker build smoke** (both gated on backend + frontend passing).
+- **Backend** - `ruff`, `black --check`, `mypy`, `bandit`, `pytest` (100% coverage), Python 3.14.
+- **Frontend** - `eslint`, `prettier --check` (`npm run format:check`), `vue-tsc` typecheck, `vitest`, `vite build`, Node 20.
+- **Playwright E2E + a11y** (gated on backend + frontend passing).
+- **Build** - both images are built, but only pushed on `main`. The deploy job never runs on a PR.
 
 Merge after review, then delete the branch.
-
-> ⚠️ **CI trigger gap.** `ci.yml` currently triggers only on `push`/`pull_request`
-> to **`main`**, so PRs targeting `develop` are **not yet gated automatically**.
-> Until this is fixed, run `make lint && make test && make test-e2e` locally before
-> merging into `develop`. **Required follow-up:** add `develop` to both
-> `on.push.branches` and `on.pull_request.branches` in
-> [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). (Out of scope for this
-> guide — tracked as a separate change.)
 
 ---
 
@@ -156,33 +151,25 @@ When `develop` holds a releasable set of changes:
 gh pr create --base main --head develop --title "release: vX.Y.Z" --fill
 ```
 
-Merge once CI is green. `main` is always deployable and only ever advances via this
-release PR — never a direct commit.
+Merge once CI is green. **The merge deploys to production.** `main` is always deployable
+and only ever advances via this release PR - never a direct commit.
 
 ---
 
-## 7. Tag & deploy
+## 7. Deploy
 
-**A tag push is the only thing that deploys to production.** After the release PR is
-merged, tag the up-to-date `main`:
+**A push to `main` (the merge of the release PR) is the only thing that deploys to
+production.** No tag is needed. `pipeline.yml` runs these jobs in order on `main`:
 
-```bash
-git switch main
-git pull
-git tag vX.Y.Z            # semantic versioning; tag ONLY on main
-git push origin vX.Y.Z    # this fires deploy.yml
-```
-
-The tag **must match `v*.*.*`** (e.g. `v0.2.0`). Pushing it triggers
-[`deploy.yml`](../.github/workflows/deploy.yml), which runs three jobs in order:
-
-1. **`test`** — re-runs the lint/test/build gate on the exact tagged commit.
-2. **`build_push`** — builds `mycv-backend` and `mycv-frontend` images and pushes
-   them to **GHCR** tagged `:<sha>` and `:latest`.
-3. **`deploy`** — SSHes to the host, checks out the tag, `docker compose pull`,
-   `up -d`, waits for `/api/health/`, applies `migrate --noinput`, prunes old images.
-   This job is **gated on the `DEPLOY_HOST` repository variable** — if it is unset,
-   `build_push` still runs but the SSH deploy is **skipped**.
+1. **`backend`, `frontend`, `e2e`** - the quality gates on the merged commit.
+2. **`build`** - builds `mycv-backend` and `mycv-frontend` and pushes them to **GHCR**
+   tagged with the full commit SHA (and `main`).
+3. **`deploy`** - calls `deploy-ssh.yml@v1`: SSH to the server with a forced command
+   (`deploy-dispatch`), the server pulls the images of exactly this SHA, applies the
+   compose file, waits for the health check and rolls back on failure. Environment
+   `production`, secrets `DEPLOY_SSH_KEY` and `DEPLOY_KNOWN_HOSTS` are repository
+   secrets passed by `pipeline.yml`; `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_URL` are
+   variables of the environment `production`.
 
 Watch the run and verify:
 
@@ -192,11 +179,11 @@ curl https://<your-domain>/api/health/         # {"status":"ok"}
 curl https://<your-domain>/api/ready/          # {"status":"ready","db":"ok"}
 ```
 
-**Manual re-run:** `deploy.yml` also supports `workflow_dispatch` — trigger it from
-the Actions tab to re-deploy without cutting a new tag.
+**Manual re-run:** `pipeline.yml` supports `workflow_dispatch`. Run it on `main` from the
+Actions tab to re-deploy without a new commit.
 
 Host setup, SSH/secrets configuration, backups, and manual-deploy fallback live in
-the private [`docs/deployment.md`](./deployment.md) — not duplicated here.
+the private [`docs/deployment.md`](./deployment.md) - not duplicated here.
 
 ---
 
@@ -215,13 +202,12 @@ the private [`docs/deployment.md`](./deployment.md) — not duplicated here.
 
 ### Common issues
 
-| Symptom                       | Cause / fix                                                                                                                                          |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tag pushed but no deploy      | Tag must match `v*.*.*` **and** be pushed (`git push origin vX.Y.Z`). Lightweight tag on the wrong branch won't deploy production code — tag `main`. |
-| Deploy job skipped            | `DEPLOY_HOST` repo variable not set — `build_push` runs, SSH deploy is skipped by design. Set it under repo **Settings → Variables**.                |
-| PR into `develop` shows no CI | The trigger gap in §5 — `ci.yml` is wired for `main` only. Run gates locally until `develop` is added to the triggers.                               |
-| `make seed` wiped admin edits | `load_cv_seed --flush` is destructive — only run on a fresh/dev DB, never after curating content via the admin UI.                                   |
-| Coverage gate fails           | Backend `pytest` requires 100%; add tests for new lines.                                                                                             |
+| Symptom                          | Cause / fix                                                                                                                                                       |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Merged into `main` but no deploy | Check the run of `pipeline.yml` on `main`: a red gate (`backend`, `frontend`, `e2e`, `build`) stops the deploy job.                                               |
+| Deploy job fails right away      | Repository secrets `DEPLOY_SSH_KEY` or `DEPLOY_KNOWN_HOSTS` missing, or the variables of environment `production` are not set (Settings → Secrets and variables). |
+| `make seed` wiped admin edits    | `load_cv_seed --flush` is destructive — only run on a fresh/dev DB, never after curating content via the admin UI.                                                |
+| Coverage gate fails              | Backend `pytest` requires 100%; add tests for new lines.                                                                                                          |
 
 > **Security reminders.** Never commit `.env` or any secret. Never push directly to
 > `main`/`develop`. Never bypass the gates (`--no-verify`, disabling analysers).

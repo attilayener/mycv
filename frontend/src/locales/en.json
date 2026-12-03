@@ -1,7 +1,7 @@
 {
   "sensitive": {
-    "tooltip": "Order access via cv{'@'}chlous.top",
-    "ariaLabel": "Sensitive — request access via cv{'@'}chlous.top"
+    "tooltip": "Order access via info{'@'}bynico.ch",
+    "ariaLabel": "Sensitive - request access via info{'@'}bynico.ch"
   },
   "nav": {
     "brand": "Nicolas Mischler",
