@@ -1,0 +1,10 @@
+body{padding:8mm 10mm}
+.hd{position:relative;height:44mm;padding:5mm 6mm;background:linear-gradient(120deg,var(--surface) 50%,var(--accent-soft))}
+.photo{position:absolute;left:6mm;top:5mm;width:34mm;height:34mm;border-radius:50%;border:1.1mm solid var(--life);overflow:hidden;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:20pt;font-weight:700;color:var(--accent)}.photo img{width:100%;height:100%;object-fit:cover}
+.who{position:absolute;left:46mm;top:6mm;width:70mm}h1{font-size:24pt;letter-spacing:-.03em;line-height:1.05}.st{color:var(--accent);font-weight:700;font-size:11pt;margin-top:1.5mm}.ct{margin-top:3mm;font-size:7pt;color:var(--muted);line-height:1.6}
+.cl{position:absolute;left:122mm;right:6mm;top:7mm;font-size:8pt;line-height:1.5}
+.lanesc{margin-top:4mm;padding:4mm 5mm 2mm}.legend{display:flex;gap:5mm;font-size:6.8pt;font-weight:700;color:var(--muted);position:absolute;right:16mm;margin-top:-4mm}.dial{display:block;margin-top:3mm}
+.c1{position:absolute;left:10mm;width:107mm;top:122mm}
+.c2{position:absolute;left:123mm;width:75mm;top:122mm}
+.pad{padding:3.4mm 4mm}.c3{display:none}
+.tg{margin-top:2mm}
