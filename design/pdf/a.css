@@ -1,9 +1,15 @@
-/* A: Seitenleiste links (wie heute, aufgeräumt) */
-.side{position:absolute;left:0;top:0;bottom:0;width:62mm;background:var(--accent-dark);color:#fff;padding:12mm 7mm}
-.head{position:absolute;left:0;top:0;width:62mm;padding:12mm 7mm 0;color:#fff;z-index:2}
-.head .photo{margin-bottom:5mm;background:#fff3}.head h1{font-size:19pt}.head .role{color:#a5d8e6;margin-top:2mm}
-.side{padding-top:78mm}.side section{margin-bottom:4.5mm}.side h2{color:#a5d8e6;margin-bottom:1.5mm;border-bottom:1px solid #fff3;padding-bottom:1mm}
-.side .tags li{background:#ffffff1f}.side .m{color:#a5d8e6}
-.main{position:absolute;left:62mm;right:0;top:0;padding:12mm 11mm}
-.main h2{color:var(--accent-dark);border-bottom:1.5px solid var(--accent);padding-bottom:1mm;margin:0 0 3mm}.main h2+.job{}
-.main .job:last-of-type{margin-bottom:5mm}.main h2:not(:first-of-type){margin-top:2mm}
+body{padding:9mm 10mm}
+.hero{position:relative;padding:6mm 7mm 4mm;display:grid;grid-template-columns:34mm 1fr;column-gap:6mm;background:linear-gradient(135deg,var(--surface) 55%,var(--accent-soft));overflow:hidden}
+.photo{flex:none;align-self:start;width:34mm;height:34mm;min-height:34mm;border-radius:50%;border:1.2mm solid var(--accent);overflow:hidden;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:22pt;font-weight:700;color:var(--accent)}
+.photo img{width:100%;height:100%;object-fit:cover}
+h1{font-size:27pt;font-weight:700;letter-spacing:-.03em;line-height:1;margin-top:2.5mm}
+.station{font-size:12pt;font-weight:700;color:var(--accent);margin-top:1.5mm}
+.rds{margin-top:1.5mm;color:var(--muted);font-size:8.4pt}
+.dialwrap{grid-column:1/3;margin-top:3mm;border-top:.3mm solid var(--line);padding-top:2.5mm}
+.dial{display:block}.legend{display:flex;gap:5mm;font-size:6.8pt;font-weight:700;color:var(--muted);margin-top:1mm}
+.claim{margin-top:2.5mm;font-size:7.8pt;line-height:1.38}
+.cols{position:absolute;left:10mm;right:10mm;top:91mm}
+main{position:absolute;left:1mm;width:112mm;top:0}aside{position:absolute;right:0;top:0;width:68mm}aside section{margin-bottom:3mm}
+.pad{padding:3.6mm 4mm}.ct{margin-top:1.2mm;font-weight:500;line-height:1.5}
+aside .job{margin-bottom:2mm;margin-top:1.6mm}
+.job li{padding-left:2.6mm;position:relative}.job li:before{content:'';position:absolute;left:0;top:1.2mm;width:1mm;height:1mm;border-radius:50%;background:var(--accent)}
