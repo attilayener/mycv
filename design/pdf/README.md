@@ -1,6 +1,6 @@
 # PDF-Piloten (Einseiter)
 
-Statische Entwuerfe fuer den neuen PDF-Export, im Design von `design/poc/` (Radio bynico.ch). Nicht Teil der Vue-App. Sechs Varianten (A bis F), gerendert mit WeasyPrint wie spaeter im Backend.
+Statische Entwuerfe fuer den neuen PDF-Export, im Design von `design/poc/` (Radio bynico.ch). Nicht Teil der Vue-App. Drei Designs (A Radio-Display, B Vorlage, D Frequenzskala), im Admin waehlbar geplant (U3-6), gerendert mit WeasyPrint wie spaeter im Backend.
 
 ## Ablauf
 ```

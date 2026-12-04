@@ -40,7 +40,7 @@ def rect(b):
 
 def main() -> int:
     problems = 0
-    for v in sys.argv[1:] or ["a", "b", "c", "d", "e", "f"]:
+    for v in sys.argv[1:] or ["a", "b", "d"]:
         f = here / f"_{v}.html"
         if not f.exists():
             continue

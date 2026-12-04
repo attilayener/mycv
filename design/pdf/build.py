@@ -1,4 +1,4 @@
-"""Rendert die Piloten (A, B, C) aus data.json nach design/pdf/out/ (PDF und PNG).
+"""Rendert die Piloten (A, B, D) aus data.json nach design/pdf/out/ (PDF und PNG).
 
 Aufruf: python3 build.py [--pal "Aqua Rosa"] [a b c]. Braucht jinja2, weasyprint, pymupdf.
 Die Paletten stammen aus design/poc/shared/themes.js (eine Quelle). Foto (optional):
@@ -92,32 +92,30 @@ def _items(d: dict) -> tuple[list[dict], list[dict]]:
     return work, edu
 
 
-def metro(d: dict, t: dict[str, str], width: float, big: bool = False, dark: bool = False) -> Markup:
+def metro(d: dict, t: dict[str, str], width: float, dark: bool = False) -> Markup:
     """Zeitskala 2001 bis 2027 als feine Linien mit Stationspunkten (Nummern passen zu den Stationen im Text).
 
     Beruf liegt ueber der Achse (Nummern), Ausbildung darunter (Buchstaben). Ueberlappende Stationen
-    bekommen eine eigene Spur. Mit big=True stehen die Kurznamen an den Punkten.
+    bekommen eine eigene Spur.
     """
     y0, y1 = 2001.0, 2027.0
     x = lambda v: (v - y0) / (y1 - y0) * width
-    r = 2.5 if big else 1.8
-    fs = 3.0 if big else 2.5
-    pitch = 8.0 if big else 4.4
+    r, fs, pitch = 1.8, 2.5, 4.4
     work, edu = _items(d)
     tw, te = _tracks(work), _tracks(edu)
     nw = max(tw) + 1
-    ya = (nw * pitch + (5 if big else 1.0))
+    ya = nw * pitch + 1.0
     ring = t["ink"] if dark else t["surface"]
     lw = t["work"] if not dark else mix(t["work"], "#ffffff", 0.55)
     ls = t["school"] if not dark else mix(t["school"], "#ffffff", 0.55)
     mut = "#ffffffaa" if dark else t["muted"]
-    p = [f'<rect x="{x(2026.65):.2f}" y="0" width=".45" height="{ya + (10.5 if big else 7.6) + 4:.2f}" fill="{t["accent"]}"/>', f'<rect x="0" y="{ya - .12:.2f}" width="{width}" height=".25" fill="{mut}"/>']
+    p = [f'<rect x="{x(2026.65):.2f}" y="0" width=".45" height="{ya + 7.6 + 4:.2f}" fill="{t["accent"]}"/>', f'<rect x="0" y="{ya - .12:.2f}" width="{width}" height=".25" fill="{mut}"/>']
     for yy in range(2001, 2027):
         tall = yy % 5 == 0
         p.append(f'<rect x="{x(yy):.2f}" y="{ya - (1.4 if tall else .7):.2f}" width=".2" height="{2.8 if tall else 1.4}" fill="{mut}"/>')
         if tall:
             p.append(f'<text x="{x(yy):.2f}" y="{ya + 4.6:.2f}" font-size="{fs}" font-weight="700" fill="{mut}" text-anchor="middle">{yy}</text>')
-    def draw(it, k, y, col, up):
+    def draw(it, y, col):
         xa, xb = x(it["a"]), x(it["b"])
         p.append(f'<line x1="{xa:.2f}" y1="{y:.2f}" x2="{xb:.2f}" y2="{y:.2f}" stroke="{col}" stroke-width=".55" stroke-linecap="round"/>')
         p.append(f'<circle cx="{xa:.2f}" cy="{y:.2f}" r=".8" fill="{ring}" stroke="{col}" stroke-width=".35"/>')
@@ -126,27 +124,18 @@ def metro(d: dict, t: dict[str, str], width: float, big: bool = False, dark: boo
         cx = (xa + xb) / 2
         p.append(f'<circle cx="{cx:.2f}" cy="{y:.2f}" r="{r}" fill="{col}" stroke="{ring}" stroke-width=".5"/>')
         p.append(f'<text x="{cx:.2f}" y="{y + fs * (.36 - (.085 if it["tag"].isalpha() else 0)):.2f}" font-size="{fs}" font-weight="700" fill="#ffffff" text-anchor="middle">{it["tag"]}</text>')
-        if big:
-            ty = y - r - 1.6 if up else y + r + 3.6
-            p.append(f'<text x="{cx:.2f}" y="{ty:.2f}" font-size="2.9" font-weight="700" fill="{t["ink"] if not dark else "#ffffff"}" text-anchor="middle">{it["label"]}</text>')
     for it, k in zip(work, tw):
-        draw(it, k, ya - (2.2 if not big else 4.0) - k * pitch, lw, True)
-    off = (10.5 if big else 7.6)
+        draw(it, ya - 2.2 - k * pitch, lw)
+    off = 7.6
     for it, k in zip(edu, te):
-        draw(it, k, ya + off + k * pitch, ls, False)
-    h = ya + off + (11 if big else 4.4)
+        draw(it, ya + off + k * pitch, ls)
+    h = ya + off + 4.4
     return Markup(f'<svg class="dial" width="{width}mm" height="{h:.1f}mm" viewBox="0 0 {width} {h:.1f}">{"".join(p)}</svg>')
 
 
 def dial(d: dict, t: dict[str, str], width: float = 170, height: float = 16, dark: bool = False) -> Markup:
     """Kompakte Zeitskala (Kopfbereich)."""
-    return metro(d, t, width, False, dark)
-
-
-def lanes(d: dict, t: dict[str, str], width: float = 184) -> Markup:
-    """Grosse Zeitskala mit Kurznamen (Bahnen Beruf, Ausbildung und Hobby)."""
-    inner = metro(d, t, width, True)
-    return Markup(str(inner) + f'<div class="hobby" style="background:{t["life"]}">Hobby: {" · ".join(d["interests"])}</div>')
+    return metro(d, t, width, dark)
 
 
 def ring(t: dict[str, str], size: float = 52) -> Markup:
@@ -164,16 +153,16 @@ def ring(t: dict[str, str], size: float = 52) -> Markup:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pal", default="Aqua Rosa")
-    ap.add_argument("v", nargs="*", default=["a", "b", "c", "d", "e", "f"])
+    ap.add_argument("v", nargs="*", default=["a", "b", "d"])
     a = ap.parse_args()
     t = tokens(palettes()[a.pal])
     data = json.loads((here / "data.json").read_text(encoding="utf-8"))
     photo = here / "assets" / "photo.jpg"
     env = Environment(loader=FileSystemLoader(here), autoescape=True)
-    env.globals.update(lanes=lambda w=184: lanes(data, t, w), ring=lambda s=52: ring(t, s), signal=signal, dial=lambda w=170, h=16, dark=False: dial(data, t, w, h, dark))
+    env.globals.update(ring=lambda s=52: ring(t, s), signal=signal, dial=lambda w=170, h=16, dark=False: dial(data, t, w, h, dark))
     css = ":root{" + "".join(f"--{k.replace('_', '-')}:{v};" for k, v in t.items()) + "}"
     for v in a.v:
-        html = env.get_template(f"{v}.html.j2").render(d=data, t=t, css=Markup(css), v=v, photo="assets/photo.jpg" if photo.exists() else None, portrait="assets/portrait_4x5.jpg")
+        html = env.get_template(f"{v}.html.j2").render(d=data, t=t, css=Markup(css), v=v, photo="assets/photo.jpg" if photo.exists() else None)
         (here / f"_{v}.html").write_text(html, encoding="utf-8")
         pdf = out / f"cv-{v}.pdf"
         HTML(filename=str(here / f"_{v}.html")).write_pdf(pdf)
