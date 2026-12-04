@@ -1,0 +1,7 @@
+/* B: Kopfband oben, zwei Spalten */
+.head{position:absolute;left:0;right:0;top:0;height:42mm;background:var(--accent);color:#fff;display:flex;align-items:center;gap:8mm;padding:0 14mm}
+.head .photo{background:#fff3;color:#fff}.head .role{margin-top:2mm;font-size:11pt}
+.side{position:absolute;left:0;top:42mm;bottom:0;width:58mm;background:var(--soft);padding:8mm 7mm}
+.side section{margin-bottom:4.5mm}.side h2{color:var(--accent);margin-bottom:1.5mm}.side .tags li{background:#fff}
+.main{position:absolute;left:58mm;right:0;top:42mm;padding:8mm 12mm}
+.main h2{color:var(--accent);margin:0 0 3mm}.main h2:not(:first-of-type){margin-top:2mm}

@@ -1,0 +1,9 @@
+/* A: Seitenleiste links (wie heute, aufgeräumt) */
+.side{position:absolute;left:0;top:0;bottom:0;width:62mm;background:var(--accent-dark);color:#fff;padding:12mm 7mm}
+.head{position:absolute;left:0;top:0;width:62mm;padding:12mm 7mm 0;color:#fff;z-index:2}
+.head .photo{margin-bottom:5mm;background:#fff3}.head h1{font-size:19pt}.head .role{color:#a5d8e6;margin-top:2mm}
+.side{padding-top:78mm}.side section{margin-bottom:4.5mm}.side h2{color:#a5d8e6;margin-bottom:1.5mm;border-bottom:1px solid #fff3;padding-bottom:1mm}
+.side .tags li{background:#ffffff1f}.side .m{color:#a5d8e6}
+.main{position:absolute;left:62mm;right:0;top:0;padding:12mm 11mm}
+.main h2{color:var(--accent-dark);border-bottom:1.5px solid var(--accent);padding-bottom:1mm;margin:0 0 3mm}.main h2+.job{}
+.main .job:last-of-type{margin-bottom:5mm}.main h2:not(:first-of-type){margin-top:2mm}

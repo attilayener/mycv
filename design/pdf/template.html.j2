@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>{{ d.name }} - CV</title>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="{{ v }}.css"></head>
+<body class="v-{{ v }}">
+<header class="head">
+  <div class="photo" aria-hidden="true">{% if photo %}<img src="{{ photo }}" alt="">{% else %}<span>NM</span>{% endif %}</div>
+  <div><h1>{{ d.name }}</h1><p class="role">{{ d.title }}</p></div>
+</header>
+<aside class="side">
+  <section><h2>Kontakt</h2><p>{{ d.contact.email }}</p><p>{{ d.contact.web }}</p><p>{{ d.contact.github }}</p><p>{{ d.contact.location }}</p></section>
+  {% for g in d.skills %}<section><h2>{{ g.group }}</h2><ul class="tags">{% for i in g['items'] %}<li>{{ i }}</li>{% endfor %}</ul></section>{% endfor %}
+  <section><h2>Sprachen</h2>{% for l in d.languages %}<p>{{ l.name }} <span class="m">{{ l.level }}</span></p>{% endfor %}</section>
+  <section><h2>Zertifikat</h2>{% for c in d.certs %}<p>{{ c }}</p>{% endfor %}</section>
+</aside>
+<main class="main">
+  <p class="claim">{{ d.claim }}</p>
+  <h2>Erfahrung</h2>
+  {% for e in d.experience %}<article class="job"><div class="row"><b>{{ e.role }}</b><span class="m">{{ e.period }}</span></div><div class="org">{{ e.org }}</div>
+  {% if e.points %}<ul>{% for p in e.points %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}</article>{% endfor %}
+  <h2>Ausbildung</h2>
+  {% for e in d.education %}<article class="job"><div class="row"><b>{{ e.title }}</b><span class="m">{{ e.period }}</span></div><div class="org">{{ e.org }}</div></article>{% endfor %}
+</main>
+</body></html>

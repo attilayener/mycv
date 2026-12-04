@@ -1,0 +1,7 @@
+/* C: einspaltig klassisch mit Kontaktzeile, Faehigkeiten unten */
+.head{position:absolute;left:14mm;right:14mm;top:12mm;display:flex;align-items:center;gap:7mm;border-bottom:2px solid var(--accent);padding-bottom:5mm}
+.head .photo{width:24mm;height:24mm}.head .role{color:var(--accent);margin-top:1.5mm;font-size:11pt;font-weight:500}
+.main{position:absolute;left:14mm;right:14mm;top:50mm;bottom:70mm}
+.main h2{color:var(--accent);margin:0 0 3mm;border-bottom:1px solid var(--line);padding-bottom:1mm}.main h2:not(:first-of-type){margin-top:2mm}
+.side{position:absolute;left:14mm;right:14mm;bottom:10mm;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:5mm;border-top:2px solid var(--accent);padding-top:4mm}
+.side h2{color:var(--accent);margin-bottom:1.5mm}.side .tags li{background:var(--soft)}

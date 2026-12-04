@@ -1,0 +1,20 @@
+/* Tokens wie die Website (cv.css): Akzent Cyan, Inter. */
+@font-face{font-family:Inter;src:url("../../backend/static/fonts/Inter-Regular.woff2");font-weight:400}
+@font-face{font-family:Inter;src:url("../../backend/static/fonts/Inter-Medium.woff2");font-weight:500}
+@font-face{font-family:Inter;src:url("../../backend/static/fonts/Inter-Bold.woff2");font-weight:700}
+:root{--accent:#0e7490;--accent-dark:#0b3a4a;--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--soft:#f1f5f9}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{font-family:Inter,sans-serif;font-size:8.6pt;line-height:1.38;color:var(--ink)}
+body{width:210mm;height:297mm;position:relative;overflow:hidden}
+ul{list-style:none}.m{color:var(--muted)}
+h1{font-size:22pt;line-height:1.05;font-weight:700}
+h2{font-size:8pt;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:3px}
+.tags li{font-size:7.4pt;padding:1px 6px;border-radius:9px}
+.job{margin-bottom:2.6mm}.job .row{display:flex;justify-content:space-between;gap:6px}
+.job .org{color:var(--accent);font-weight:500}.job li{padding-left:3.5mm;position:relative}
+.job li:before{content:"";position:absolute;left:0;top:.55em;width:1.6mm;height:1.6mm;border-radius:50%;background:var(--accent)}
+.photo{width:30mm;height:30mm;border-radius:50%;background:var(--soft);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:20pt;font-weight:700;color:var(--accent)}
+.photo img{width:100%;height:100%;object-fit:cover}
+.claim{margin-bottom:4mm}
