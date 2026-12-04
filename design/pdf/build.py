@@ -125,7 +125,7 @@ def metro(d: dict, t: dict[str, str], width: float, big: bool = False, dark: boo
             p.append(f'<circle cx="{xb:.2f}" cy="{y:.2f}" r=".8" fill="{ring}" stroke="{col}" stroke-width=".35"/>')
         cx = (xa + xb) / 2
         p.append(f'<circle cx="{cx:.2f}" cy="{y:.2f}" r="{r}" fill="{col}" stroke="{ring}" stroke-width=".5"/>')
-        p.append(f'<text x="{cx:.2f}" y="{y + fs * .36:.2f}" font-size="{fs}" font-weight="700" fill="#ffffff" text-anchor="middle">{it["tag"]}</text>')
+        p.append(f'<text x="{cx:.2f}" y="{y + fs * (.36 - (.085 if it["tag"].isalpha() else 0)):.2f}" font-size="{fs}" font-weight="700" fill="#ffffff" text-anchor="middle">{it["tag"]}</text>')
         if big:
             ty = y - r - 1.6 if up else y + r + 3.6
             p.append(f'<text x="{cx:.2f}" y="{ty:.2f}" font-size="2.9" font-weight="700" fill="{t["ink"] if not dark else "#ffffff"}" text-anchor="middle">{it["label"]}</text>')

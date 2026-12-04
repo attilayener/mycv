@@ -23,3 +23,4 @@ ul{list-style:none}.m{color:var(--muted)}
 .nb{display:inline-block;width:4.2mm;height:4.2mm;line-height:4.2mm;border-radius:50%;background:var(--work);color:#fff;font-size:6.4pt;font-weight:700;text-align:center;margin-right:1.6mm;vertical-align:.1mm}.nb.s{background:var(--school)}
 .hobby{margin-top:1mm;border-radius:3mm;color:#fff;font-size:6.8pt;font-weight:700;padding:.6mm 3mm}
 .dial{overflow:visible}
+.nb.s{line-height:3.8mm}

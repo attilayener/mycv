@@ -7,7 +7,7 @@
     <div class="station">{{ d.title }}</div>
     <div class="rds">{{ d.claims[0] }} · {{ d.claims[1] }}</div><p class="claim">{{ d.claim }}</p>
   </div>
-  <div class="dialwrap">{{ dial(172) }}
+  <div class="dialwrap">{{ dial(176) }}
 </section>
 <div class="cols">
   <main><div class="lab">Erfahrung</div>{% for e in d.experience %}{{ m.job(e, "", loop.index) }}{% endfor %}<div class="lab" style="margin-top:4mm">Ausbildung</div>{% for e in d.education %}{{ m.job(e, "s", "abc"[loop.index0]) }}{% endfor %}<p class="m" style="font-size:7pt;padding-left:3.2mm">{{ d.other_edu }}</p></main>

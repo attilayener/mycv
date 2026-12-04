@@ -22,6 +22,18 @@ def text_boxes(box):
         yield from text_boxes(child)
 
 
+def block_boxes(box):
+    """Alle Boxen mit zugehoeriger HTML-Klasse oder Attribut (Elemente, nicht Text)."""
+    el = getattr(box, "element", None)
+    if el is not None and not isinstance(box, boxes.TextBox):
+        yield box, el
+    for child in getattr(box, "children", []):
+        yield from block_boxes(child)
+
+
+FRAMES = {"hero", "tile", "card", "col", "band", "mid", "left", "right", "main", "aside", "disp", "hd", "lanesc", "arch", "intro"}
+
+
 def rect(b):
     return b.position_x, b.position_y, b.position_x + b.width, b.position_y + b.height
 
@@ -48,6 +60,20 @@ def main() -> int:
                 w, h = min(ax1, bx1) - max(ax0, bx0), min(ay1, by1) - max(ay0, by0)
                 if w > 2 and h > 5:
                     msgs.append(f"Ueberlappung: '{a.text.strip()[:24]}' mit '{b.text.strip()[:24]}' bei ({max(ax0, bx0) / MM:.0f},{max(ay0, by0) / MM:.0f})mm")
+        blocks = list(block_boxes(doc.pages[0]._page_box))
+        groups: dict[str, list[float]] = {}
+        for bx, el in blocks:
+            g = el.get("data-bottom")
+            if g:
+                groups.setdefault(g, []).append(bx.position_y + bx.margin_height() - bx.margin_top if False else bx.border_box_y() + bx.border_height())
+        for g, vals in groups.items():
+            if max(vals) - min(vals) > 0.6:
+                msgs.append(f"Boxen '{g}' nicht buendig: Unterkanten {', '.join(f'{x / MM:.1f}' for x in vals)} mm")
+        xs = [(bx.border_box_x(), bx.border_box_x() + bx.border_width()) for bx, el in blocks if set((el.get("class") or "").split()) & FRAMES]
+        if xs:
+            left, right = min(x for x, _ in xs), max(e for _, e in xs)
+            if abs(left - (PAGE_W - right)) > 2.2 * MM:
+                msgs.append(f"Seitenraender ungleich: links {left / MM:.1f} mm, rechts {(PAGE_W - right) / MM:.1f} mm")
         print(f"{v}: {'OK' if not msgs else str(len(msgs)) + ' Befunde'}")
         for m in msgs[:12]:
             print("   ", m)

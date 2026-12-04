@@ -9,7 +9,8 @@ h1{font-size:27pt;font-weight:700;letter-spacing:-.03em;line-height:1;margin-top
 .dial{display:block}.legend{display:flex;gap:5mm;font-size:6.8pt;font-weight:700;color:var(--muted);margin-top:1mm}
 .claim{margin-top:2.5mm;font-size:7.8pt;line-height:1.38}
 .cols{position:absolute;left:10mm;right:10mm;top:93mm}
-main{position:absolute;left:1mm;width:113mm;top:0}aside{position:absolute;right:0;top:0;width:70mm}aside section{margin-bottom:3mm}
+main{position:absolute;left:1mm;width:113mm;top:0}aside{position:absolute;right:0;top:0;width:70mm;height:196mm;display:flex;flex-direction:column;justify-content:space-between}aside section{margin-bottom:0}
 .pad{padding:3.6mm 4mm}.ct{margin-top:1.2mm;font-weight:500;line-height:1.5}
 aside .job{margin-bottom:2mm;margin-top:1.6mm}
 .job li{padding-left:2.6mm;position:relative}.job li:before{content:'';position:absolute;left:0;top:1.2mm;width:1mm;height:1mm;border-radius:50%;background:var(--accent)}
+.job{margin-bottom:2.5mm}main .lab+.job{margin-top:1mm}
