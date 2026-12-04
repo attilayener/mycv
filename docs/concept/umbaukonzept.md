@@ -1,4 +1,4 @@
-# Umbaukonzept mycv: Radio bynico.ch, Inhaltsmodell, PDF, Admin, Audio
+# Umbaukonzept mycv: CV Radio bynico.ch, Inhaltsmodell, PDF, Admin, Audio
 
 Stand: 2026-12-04. Status: **Entwurf zur Freigabe**, es ist noch nichts entschieden ausser den Punkten in `antworten.md`.
 Sprache: Deutsch (Schweizer Schreibweise). Planänderung 2026-12-04 (Entscheide 10 und 11 in `antworten.md`): Der Umbau hat Priorität 1, die Reihenfolge der Phasen ist U0, U2, U1, U3, U4, U5. `cv.chlous.top` bleibt eingefroren, `cv.bynico.ch` ist der neue Stack. Serverseitig gilt das Repo `winSC1ENCE/infra`.
@@ -12,7 +12,7 @@ Konventionen:
 
 Die CV-Seite soll den Inhalt sofort und gut erfassbar machen (Handy zuerst, nie Scroll im Scroll) und zusätzlich als Radio erlebbar sein. Dazu kommen:
 
-1. **Radio bynico.ch** als neue Einstiegsseite mit Stationen (Sendung) und dem **Zeitreise Podcast** (Folgen, Bahnen für Beruf, Ausbildung, Hobby, Filter, Flip-Uhr, Platzhalter für Fotos und Zeugnisse). Referenz ist der Piloten-Stand in `design/poc/` (Branch `feature/radio-podcast-poc`).
+1. **CV Radio bynico.ch** als neue Einstiegsseite mit Stationen (Sendung) und dem **Zeitreise Podcast** (Folgen, Bahnen für Beruf, Ausbildung, Hobby, Filter, Flip-Uhr, Platzhalter für Fotos und Zeugnisse). Referenz ist der Piloten-Stand in `design/poc/` (Branch `feature/radio-podcast-poc`).
 2. **Neues Inhaltsmodell** als gemeinsame Quelle für Web, PDF und Audio.
 3. **PDF-Export komplett neu**, Design klar an der Website orientiert, als kompakter **Einseiter** und als **erweiterte Version**.
 4. **Admin-Konsole komplett überarbeitet** (Bedienung und UI sind mühsam und inkonsistent).
