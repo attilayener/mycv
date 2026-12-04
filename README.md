@@ -144,6 +144,7 @@ mycv/
 │   ├── architecture.md
 │   ├── erd.md
 │   └── deployment.md
+├── design/poc/                   # static radio design prototype (not deployed)
 ├── scripts/                      # backup.sh + systemd units
 ├── .github/workflows/{ci,deploy}.yml
 ├── docker-compose.yml            # dev
