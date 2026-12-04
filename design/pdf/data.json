@@ -18,8 +18,7 @@
     "PoC Messdaten-Pipeline (Python, Luigi, DuckDB, S3, OpenLineage)",
     "Data Catalog: Aufbau von OpenMetadata im Data-Governance-Projekt"
    ],
-   "short": "METAS",
-   "lane_up": true
+   "short": "METAS"
   },
   {
    "role": "Senior Dataplattform-Ingenieur",
@@ -29,8 +28,7 @@
     "Monitoring- und Alerting-Stack für eine klinische Datenplattform",
     "Benchmarking von Data-Pipeline-Architekturen"
    ],
-   "short": "USZ",
-   "lane_up": false
+   "short": "USZ"
   },
   {
    "role": "Senior Dateningenieur",
@@ -40,8 +38,7 @@
     "Datenpipelines in Python, Big-Data- und Analytics-Plattform",
     "Technischer Lead in agilen Projekten, Coaching von Juniors"
    ],
-   "short": "BAZG",
-   "lane_up": true
+   "short": "BAZG"
   },
   {
    "role": "Applikationsentwickler",
@@ -51,8 +48,7 @@
     "Frontend-Lösungen (PHP, HTML, CSS, JavaScript), Schnittstellen (HL7)",
     "Data-Warehouse und BI, SQL-Schulungen, 1st/2nd-Level-Support"
    ],
-   "short": "Spital Thun",
-   "lane_up": false
+   "short": "Spital Thun"
   },
   {
    "role": "Softwareentwickler",
@@ -62,8 +58,7 @@
     "Analyse bestehender Anwendungen auf Effizienz und Wartbarkeit",
     "Umsetzung in .NET Core, Unit- und Integrationstests"
    ],
-   "short": "KPT",
-   "lane_up": false
+   "short": "KPT"
   },
   {
    "role": "Solution Developer",
@@ -73,8 +68,7 @@
     "Betrieb und Parametrierung eines Klinikinformationssystems bei Kunden",
     "Schnittstellen, Einführungsprojekte, 3rd-Level-Support"
    ],
-   "short": "CGM",
-   "lane_up": false
+   "short": "CGM"
   },
   {
    "role": "Projektleiter",
@@ -84,8 +78,7 @@
     "Projektleitung Mittelspannungs-Antriebssysteme, Projekte über 1 Mio. CHF",
     "VBA-Tools für Dokumentenverwaltung und Projektverfolgung"
    ],
-   "short": "ABB",
-   "lane_up": true
+   "short": "ABB"
   }
  ],
  "education": [
@@ -94,24 +87,21 @@
    "org": "Berner Fachhochschule",
    "period": "2018 - 2021",
    "note": "Masterthesis: Clinical Decision Support für Sepsis mit ML",
-   "short": "MAS",
-   "lane_up": true
+   "short": "MAS"
   },
   {
    "title": "B.Sc. Mikro- / Medizintechnik",
    "org": "Berner Fachhochschule",
    "period": "2009 - 2012",
    "note": "Bachelorthesis: Tribometer für die Endoprothetik",
-   "short": "B.Sc.",
-   "lane_up": false
+   "short": "B.Sc."
   },
   {
    "title": "Humanmedizin",
    "org": "Universität Bern",
    "period": "2001 - 2008",
    "note": "nicht abgeschlossen, Zweit-Autor einer Studie",
-   "short": "Medizin",
-   "lane_up": true
+   "short": "Medizin"
   }
  ],
  "skills": [
