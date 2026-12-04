@@ -53,9 +53,12 @@ body{background:radial-gradient(circle at 10% -10%,color-mix(in srgb,var(--accen
 .pc .l{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pc .l b{font-size:.98rem}.pc .l small{color:var(--muted);font-size:.74rem;margin-left:8px}
 .pc .f{margin-left:auto;font:700 .78rem ui-monospace,Consolas,monospace;color:var(--muted)}
 @media (min-width:900px){
- .app{max-width:1040px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;grid-template-areas:"top top" "radio presets" "heroes presets";gap:16px 28px}
- .app .top{grid-area:top}.app .radio{grid-area:radio}.app .heroes{grid-area:heroes;align-self:start}
- .app .lbl{display:none}.app .presets{grid-area:presets}
+ .app{max-width:1120px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"top top" "radio radio" "heroes heroes" "lbl lbl" "presets presets";grid-template-rows:auto auto auto auto auto;align-content:center;gap:18px 20px;overflow-y:auto}
+ .app .top{grid-area:top}.app .radio{grid-area:radio}.app .heroes{grid-area:heroes;gap:20px}
+ .app .hero{min-height:132px;padding:22px 26px}.app .hero b{font-size:1.35rem}
+ .app .lbl{grid-area:lbl;margin:4px 4px -6px}
+ .app .presets{grid-area:presets;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(64px,auto);gap:12px 20px;flex:none}
+}
 }
 
 /* ---------- radio display looks ---------- */

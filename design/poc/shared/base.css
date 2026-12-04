@@ -112,3 +112,16 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 .err{color:#b02a1c;font-size:.85rem;min-height:1.2em}
 :root[data-theme=dark] .err{color:#ff8a7a}
 .ph{font-style:italic;color:var(--muted);font-size:.8rem}
+
+/* stack: one line per skill, five segments = self-assessment */
+.cx .lvl{margin:0 0 18px}
+.cx .lvl-h{font:800 .72rem/1 system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.cx .sk{display:grid;grid-template-columns:1fr;gap:0 28px}
+.cx .sk{max-width:560px}
+.cx .sk-r{display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}
+.cx .sk-r b{flex:1;min-width:0;font-weight:700;font-size:clamp(.95rem,3.8vw,1.08rem)}
+.cx .sk-l{flex:none;display:flex;gap:4px;width:min(46%,150px)}
+.cx .sk-l i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.cx .sk-l i.on{background:var(--c-work)}
+.cx .lvl.l5 .sk-l i.on{background:var(--accent)}
+@media (min-width:820px){.cx .sk-r{padding:5px 0}.cx .lvl{margin-bottom:12px}}

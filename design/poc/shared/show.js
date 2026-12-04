@@ -38,7 +38,6 @@ window.Show={init(o){
     <div class="pmini"><span class="mfr" id="mfr"></span><span class="msn" id="msn"></span></div>
     <div class="fl" id="fl"><div class="dgs" id="dgs" aria-hidden="true"></div><span class="cap" id="flcap"></span></div>
     <div class="hright"><span class="sig" id="sig2" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><button class="iconb" type="button" id="pSnd"></button></div></div>
-   <div class="mdial" id="mdial" aria-hidden="true"></div>
    <div class="tlbox" id="tlbox" tabindex="0" role="slider" aria-valuemin="${RM.Y0}" aria-valuemax="${NOWY}"></div>
    <div class="pbody" id="pbody"></div>
    <div class="pcap" id="pcap"></div>
@@ -72,7 +71,6 @@ window.Show={init(o){
   $("#presets").innerHTML=PUB.map(s=>`<button class="pc" type="button" data-id="${s.id}"><span class="n">P${s.num}</span><span class="l"><b>${esc(RM.name(s))}</b><small>${esc(RM.teaser(s))}</small></span><span class="f">${RM.dec(s.f)}</span></button>`).join("");
   $$("#presets .pc").forEach(b=>b.onclick=()=>tuneHome(PUB.find(s=>s.id===b.dataset.id),()=>begin("cv",PUB.findIndex(s=>s.id===b.dataset.id),false),false));
   $("#dial8").innerHTML=PUB.map(s=>`<i style="left:${RM.pos(s,"cv")*100}%"></i>`).join("")+`<b id="dneedle" style="left:${RM.pos(PUB[0],"cv")*0}%"></b>`;
-  $("#mdial").innerHTML=PUB.map(s=>`<i style="left:${RM.pos(s,"cv")*100}%"></i>`).join("")+`<b id="mneedle" style="left:0"></b>`;
   $("#pSnd").innerHTML=A.on?IC.spk:IC.spkoff;
  }
  /* the needle sweeps, the signal rises, then the player opens */
@@ -183,9 +181,6 @@ window.Show={init(o){
   $("#pfill").style.width=(p*100)+"%";$("#tEl").textContent=mmss(elapsed);$("#tTot").textContent=mmss(dur);
   let rest=Math.max(0,dur-elapsed);for(let k=i+1;k<seq.length;k++)rest+=durOf(seq[k]);
   $("#rest").textContent=(de()?"Noch ":"Left ")+mmss(rest)+(de()?" bis zum Ende":" until the end");
-  /* the needle runs from this station/chapter to the next one while it plays */
-  const s=cur();if(!s)return;
-  if(mode==="cv"){const a=RM.pos(s,"cv"),b=seq[i+1]?RM.pos(seq[i+1],"cv"):a;$("#mneedle").style.left=((a+(b-a)*p)*100)+"%"}
 
  }
  function paintCtl(){
