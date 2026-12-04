@@ -1,0 +1,15 @@
+.blob{position:absolute;border-radius:50%}
+.b1{width:92mm;height:92mm;left:-22mm;top:-14mm;background:var(--accent-soft)}
+.b2{width:44mm;height:44mm;left:62mm;top:92mm;background:var(--life);opacity:.55}
+.arch{position:absolute;left:12mm;top:12mm;width:70mm;height:113mm;border-radius:35mm 35mm 5mm 5mm;overflow:hidden;border:1.2mm solid var(--accent);background:var(--accent);box-shadow:3mm 3mm 0 var(--work)}
+.arch img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.intro{position:absolute;left:92mm;right:10mm;top:13mm}
+.kick{font-size:7pt;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font-size:34pt;font-weight:700;letter-spacing:-.04em;line-height:1.1;margin-top:3mm}
+.st{margin-top:2mm;font-size:13.3pt;font-weight:700;color:var(--accent);border-top:.8mm solid var(--life);display:inline-block;padding-top:1.5mm}
+.claim{margin-top:5mm;font-size:9.2pt;line-height:1.5}
+.ct{margin-top:4mm;font-weight:500;line-height:1.6;color:var(--accent-deep)}
+.intro .pill{margin-top:2mm}
+.left{position:absolute;left:12mm;width:112mm;top:134mm}
+.right{position:absolute;right:10mm;width:70mm;top:108mm}.right .card{margin-bottom:3mm}.pad{padding:3.2mm 3.8mm}
+.right .job{margin-top:1.4mm;margin-bottom:1.6mm}

@@ -83,19 +83,57 @@ def dial(d: dict, t: dict[str, str], width: float = 170, height: float = 16) -> 
     return Markup(f'<svg class="dial" width="{width}mm" height="{height + 8}mm" viewBox="0 0 {width} {height + 8}">{"".join(parts)}{labels}</svg>')
 
 
+def lanes(d: dict, t: dict[str, str], width: float = 184) -> Markup:
+    """Gantt-Bahnen Beruf, Ausbildung, Hobby (2001 bis 2027) mit versetzten Beschriftungen."""
+    y0, y1 = 2001.0, 2027.0
+    x = lambda v: (v - y0) / (y1 - y0) * width
+    out = []
+    for yy in range(2001, 2028):
+        tall = yy % 5 == 0
+        out.append(f'<rect x="{x(yy):.2f}" y="0" width=".25" height="{50 if tall else 0}" fill="{t["line"]}"/>')
+        if tall:
+            out.append(f'<text x="{x(yy):.2f}" y="-2" font-size="3.6" font-weight="700" fill="{t["muted"]}" text-anchor="middle">{yy}</text>')
+    def bar(a, b, y, h, col, label, up):
+        x0, x1 = x(year(a, False)), x(year(b, True))
+        out.append(f'<rect x="{x0:.2f}" y="{y}" width="{max(x1 - x0, 1.4):.2f}" height="{h}" rx="1.6" fill="{col}"/>')
+        ly = y - 1.6 if up else y + h + 4
+        out.append(f'<text x="{x0:.2f}" y="{ly}" font-size="3.3" font-weight="700" fill="{t["ink"]}">{label}</text>')
+    for i, e in enumerate(d["experience"]):
+        a, b = e["period"].split(" - ")
+        bar(a, b, 9, 6, t["work"], e["short"], e["lane_up"])
+    for i, e in enumerate(d["education"]):
+        a, b = e["period"].split(" - ")
+        bar(a, b, 29, 6, t["school"], e["short"], e["lane_up"])
+    out.append(f'<rect x="0" y="45" width="{width}" height="6" rx="3" fill="{t["life"]}"/>')
+    out.append(f'<text x="3" y="49.2" font-size="3.3" font-weight="700" fill="#ffffff">{" · ".join(d["interests"])}</text>')
+    return Markup(f'<svg class="lanes" width="{width}mm" height="60mm" viewBox="0 -6 {width} 60">{"".join(out)}</svg>')
+
+
+def ring(t: dict[str, str], size: float = 52) -> Markup:
+    """Skalenring um das Foto (Tuning-Knopf): 60 Ticks, jeder fuenfte laenger."""
+    import math
+    c, r = size / 2, size / 2 - 1
+    ticks = []
+    for i in range(60):
+        a = i / 60 * 2 * math.pi
+        l = 3.2 if i % 5 == 0 else 1.6
+        ticks.append(f'<line x1="{c + r * math.sin(a):.2f}" y1="{c - r * math.cos(a):.2f}" x2="{c + (r - l) * math.sin(a):.2f}" y2="{c - (r - l) * math.cos(a):.2f}" stroke="{t["accent"] if i % 5 == 0 else t["muted"]}" stroke-width=".35"/>')
+    return Markup(f'<svg class="ring" width="{size}mm" height="{size}mm" viewBox="0 0 {size} {size}">{"".join(ticks)}</svg>')
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pal", default="Aqua Rosa")
-    ap.add_argument("v", nargs="*", default=["a", "b", "c"])
+    ap.add_argument("v", nargs="*", default=["a", "b", "c", "d", "e", "f"])
     a = ap.parse_args()
     t = tokens(palettes()[a.pal])
     data = json.loads((here / "data.json").read_text(encoding="utf-8"))
     photo = here / "assets" / "photo.jpg"
     env = Environment(loader=FileSystemLoader(here), autoescape=True)
-    env.globals.update(signal=signal, dial=lambda w=170, h=16: dial(data, t, w, h))
+    env.globals.update(lanes=lambda w=184: lanes(data, t, w), ring=lambda s=52: ring(t, s), signal=signal, dial=lambda w=170, h=16: dial(data, t, w, h))
     css = ":root{" + "".join(f"--{k.replace('_', '-')}:{v};" for k, v in t.items()) + "}"
     for v in a.v:
-        html = env.get_template(f"{v}.html.j2").render(d=data, t=t, css=Markup(css), v=v, photo="assets/photo.jpg" if photo.exists() else None)
+        html = env.get_template(f"{v}.html.j2").render(d=data, t=t, css=Markup(css), v=v, photo="assets/photo.jpg" if photo.exists() else None, portrait="assets/portrait_4x5.jpg")
         (here / f"_{v}.html").write_text(html, encoding="utf-8")
         pdf = out / f"cv-{v}.pdf"
         HTML(filename=str(here / f"_{v}.html")).write_pdf(pdf)
