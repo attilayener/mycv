@@ -39,6 +39,9 @@ class TechnologySerializer(serializers.ModelSerializer[models.Technology]):
     class Meta:
         model = models.Technology
         fields = ["id", "name", "slug", "category", "order"]
+        extra_kwargs = {
+            "name": {"help_text": "Technical skill name (e.g. Python, Rust, Docker)"},
+        }
 
 
 class SkillSerializer(serializers.ModelSerializer[models.Skill]):
