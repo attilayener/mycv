@@ -1,7 +1,7 @@
 # Umbaukonzept mycv: Radio bynico.ch, Inhaltsmodell, PDF, Admin, Audio
 
 Stand: 2026-12-04. Status: **Entwurf zur Freigabe**, es ist noch nichts entschieden ausser den Punkten in `antworten.md`.
-Sprache: Deutsch (Schweizer Schreibweise). Der Umbau beginnt **nach** Abschluss der Serverkonsolidierung (Repo `winSC1ENCE/infra`, vormals `servermigration`).
+Sprache: Deutsch (Schweizer Schreibweise). Planänderung 2026-12-04 (Entscheide 10 und 11 in `antworten.md`): Der Umbau hat Priorität 1, die Reihenfolge der Phasen ist U0, U2, U1, U3, U4, U5. `cv.chlous.top` bleibt eingefroren, `cv.bynico.ch` ist der neue Stack. Serverseitig gilt das Repo `winSC1ENCE/infra`.
 
 Konventionen:
 - "Annahme" markiert alles, was nicht geprüft ist. "Offen" verweist auf einen Punkt in `antworten.md`, den Nicolas entscheidet.
