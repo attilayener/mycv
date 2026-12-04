@@ -64,49 +64,89 @@ def year(s: str, end: bool) -> float:
     return int(s) + (0.95 if end else 0.0)
 
 
-def dial(d: dict, t: dict[str, str], width: float = 170, height: float = 16) -> Markup:
-    """Zeitskala 2001 bis 2026 im Stil der Radio-Skala: Beruf oben, Ausbildung unten, Nadel bei heute."""
+def _tracks(items: list[dict]) -> list[int]:
+    """Weist ueberlappenden Stationen verschiedene Spuren zu (Greedy nach Beginn)."""
+    ends: list[float] = []
+    out = []
+    for it in sorted(range(len(items)), key=lambda n: items[n]["a"]):
+        for k, e in enumerate(ends):
+            if items[it]["a"] >= e + 0.05:
+                ends[k] = items[it]["b"]
+                out.append((it, k))
+                break
+        else:
+            ends.append(items[it]["b"])
+            out.append((it, len(ends) - 1))
+    return [k for _, k in sorted(out)]
+
+
+def _items(d: dict) -> tuple[list[dict], list[dict]]:
+    """Stationen mit Nummer (Beruf, 1 = neueste) und Buchstabe (Ausbildung) und Zeitraum als Jahresbruchteil."""
+    work, edu = [], []
+    for n, e in enumerate(d["experience"], 1):
+        a, b = e["period"].split(" - ")
+        work.append({"tag": str(n), "label": e["short"], "a": year(a, False), "b": year(b, True)})
+    for n, e in enumerate(d["education"]):
+        a, b = e["period"].split(" - ")
+        edu.append({"tag": "abcdef"[n], "label": e["short"], "a": year(a, False), "b": year(b, True)})
+    return work, edu
+
+
+def metro(d: dict, t: dict[str, str], width: float, big: bool = False, dark: bool = False) -> Markup:
+    """Zeitskala 2001 bis 2027 als feine Linien mit Stationspunkten (Nummern passen zu den Stationen im Text).
+
+    Beruf liegt ueber der Achse (Nummern), Ausbildung darunter (Buchstaben). Ueberlappende Stationen
+    bekommen eine eigene Spur. Mit big=True stehen die Kurznamen an den Punkten.
+    """
     y0, y1 = 2001.0, 2027.0
     x = lambda v: (v - y0) / (y1 - y0) * width
-    parts = [f'<rect x="0" y="{height / 2 - 1.2}" width="{width}" height="2.4" rx="1.2" fill="{t["line"]}"/>']
+    r = 2.5 if big else 1.8
+    fs = 3.0 if big else 2.5
+    pitch = 8.0 if big else 4.4
+    work, edu = _items(d)
+    tw, te = _tracks(work), _tracks(edu)
+    nw = max(tw) + 1
+    ya = (nw * pitch + (5 if big else 1.0))
+    ring = t["ink"] if dark else t["surface"]
+    lw = t["work"] if not dark else mix(t["work"], "#ffffff", 0.55)
+    ls = t["school"] if not dark else mix(t["school"], "#ffffff", 0.55)
+    mut = "#ffffffaa" if dark else t["muted"]
+    p = [f'<rect x="{x(2026.65):.2f}" y="0" width=".45" height="{ya + (10.5 if big else 7.6) + 4:.2f}" fill="{t["accent"]}"/>', f'<rect x="0" y="{ya - .12:.2f}" width="{width}" height=".25" fill="{mut}"/>']
     for yy in range(2001, 2027):
         tall = yy % 5 == 0
-        parts.append(f'<rect x="{x(yy):.2f}" y="{height / 2 - (2.6 if tall else 1.6)}" width=".5" height="{5.2 if tall else 3.2}" fill="{t["muted"]}"/>')
-    for e in d["experience"]:
-        a, b = [s for s in e["period"].split(" - ")]
-        parts.append(f'<rect x="{x(year(a, False)):.2f}" y="1" width="{max(x(year(b, True)) - x(year(a, False)), 1.2):.2f}" height="{height / 2 - 3}" rx="1.4" fill="{t["work"]}"/>')
-    for e in d["education"]:
-        a, b = e["period"].split(" - ")
-        parts.append(f'<rect x="{x(year(a, False)):.2f}" y="{height / 2 + 3}" width="{x(year(b, True)) - x(year(a, False)):.2f}" height="{height / 2 - 4}" rx="1.4" fill="{t["school"]}"/>')
-    parts.append(f'<rect x="{x(2026.6):.2f}" y="0" width="1.2" height="{height}" rx=".6" fill="{t["accent"]}"/>')
-    labels = "".join(f'<text x="{x(yy):.2f}" y="{height + 7}" font-size="3.6" fill="{t["muted"]}" text-anchor="middle">{yy}</text>' for yy in range(2005, 2026, 5))
-    return Markup(f'<svg class="dial" width="{width}mm" height="{height + 8}mm" viewBox="0 0 {width} {height + 8}">{"".join(parts)}{labels}</svg>')
+        p.append(f'<rect x="{x(yy):.2f}" y="{ya - (1.4 if tall else .7):.2f}" width=".2" height="{2.8 if tall else 1.4}" fill="{mut}"/>')
+        if tall:
+            p.append(f'<text x="{x(yy):.2f}" y="{ya + 4.6:.2f}" font-size="{fs}" font-weight="700" fill="{mut}" text-anchor="middle">{yy}</text>')
+    def draw(it, k, y, col, up):
+        xa, xb = x(it["a"]), x(it["b"])
+        p.append(f'<line x1="{xa:.2f}" y1="{y:.2f}" x2="{xb:.2f}" y2="{y:.2f}" stroke="{col}" stroke-width=".55" stroke-linecap="round"/>')
+        p.append(f'<circle cx="{xa:.2f}" cy="{y:.2f}" r=".8" fill="{ring}" stroke="{col}" stroke-width=".35"/>')
+        if xb - xa > 1.2:
+            p.append(f'<circle cx="{xb:.2f}" cy="{y:.2f}" r=".8" fill="{ring}" stroke="{col}" stroke-width=".35"/>')
+        cx = (xa + xb) / 2
+        p.append(f'<circle cx="{cx:.2f}" cy="{y:.2f}" r="{r}" fill="{col}" stroke="{ring}" stroke-width=".5"/>')
+        p.append(f'<text x="{cx:.2f}" y="{y + fs * .36:.2f}" font-size="{fs}" font-weight="700" fill="#ffffff" text-anchor="middle">{it["tag"]}</text>')
+        if big:
+            ty = y - r - 1.6 if up else y + r + 3.6
+            p.append(f'<text x="{cx:.2f}" y="{ty:.2f}" font-size="2.9" font-weight="700" fill="{t["ink"] if not dark else "#ffffff"}" text-anchor="middle">{it["label"]}</text>')
+    for it, k in zip(work, tw):
+        draw(it, k, ya - (2.2 if not big else 4.0) - k * pitch, lw, True)
+    off = (10.5 if big else 7.6)
+    for it, k in zip(edu, te):
+        draw(it, k, ya + off + k * pitch, ls, False)
+    h = ya + off + (11 if big else 4.4)
+    return Markup(f'<svg class="dial" width="{width}mm" height="{h:.1f}mm" viewBox="0 0 {width} {h:.1f}">{"".join(p)}</svg>')
+
+
+def dial(d: dict, t: dict[str, str], width: float = 170, height: float = 16, dark: bool = False) -> Markup:
+    """Kompakte Zeitskala (Kopfbereich)."""
+    return metro(d, t, width, False, dark)
 
 
 def lanes(d: dict, t: dict[str, str], width: float = 184) -> Markup:
-    """Gantt-Bahnen Beruf, Ausbildung, Hobby (2001 bis 2027) mit versetzten Beschriftungen."""
-    y0, y1 = 2001.0, 2027.0
-    x = lambda v: (v - y0) / (y1 - y0) * width
-    out = []
-    for yy in range(2001, 2028):
-        tall = yy % 5 == 0
-        out.append(f'<rect x="{x(yy):.2f}" y="0" width=".25" height="{50 if tall else 0}" fill="{t["line"]}"/>')
-        if tall:
-            out.append(f'<text x="{x(yy):.2f}" y="-2" font-size="3.6" font-weight="700" fill="{t["muted"]}" text-anchor="middle">{yy}</text>')
-    def bar(a, b, y, h, col, label, up):
-        x0, x1 = x(year(a, False)), x(year(b, True))
-        out.append(f'<rect x="{x0:.2f}" y="{y}" width="{max(x1 - x0, 1.4):.2f}" height="{h}" rx="1.6" fill="{col}"/>')
-        ly = y - 1.6 if up else y + h + 4
-        out.append(f'<text x="{x0:.2f}" y="{ly}" font-size="3.3" font-weight="700" fill="{t["ink"]}">{label}</text>')
-    for i, e in enumerate(d["experience"]):
-        a, b = e["period"].split(" - ")
-        bar(a, b, 9, 6, t["work"], e["short"], e["lane_up"])
-    for i, e in enumerate(d["education"]):
-        a, b = e["period"].split(" - ")
-        bar(a, b, 29, 6, t["school"], e["short"], e["lane_up"])
-    out.append(f'<rect x="0" y="45" width="{width}" height="6" rx="3" fill="{t["life"]}"/>')
-    out.append(f'<text x="3" y="49.2" font-size="3.3" font-weight="700" fill="#ffffff">{" · ".join(d["interests"])}</text>')
-    return Markup(f'<svg class="lanes" width="{width}mm" height="60mm" viewBox="0 -6 {width} 60">{"".join(out)}</svg>')
+    """Grosse Zeitskala mit Kurznamen (Bahnen Beruf, Ausbildung und Hobby)."""
+    inner = metro(d, t, width, True)
+    return Markup(str(inner) + f'<div class="hobby" style="background:{t["life"]}">Hobby: {" · ".join(d["interests"])}</div>')
 
 
 def ring(t: dict[str, str], size: float = 52) -> Markup:
@@ -130,7 +170,7 @@ def main() -> None:
     data = json.loads((here / "data.json").read_text(encoding="utf-8"))
     photo = here / "assets" / "photo.jpg"
     env = Environment(loader=FileSystemLoader(here), autoescape=True)
-    env.globals.update(lanes=lambda w=184: lanes(data, t, w), ring=lambda s=52: ring(t, s), signal=signal, dial=lambda w=170, h=16: dial(data, t, w, h))
+    env.globals.update(lanes=lambda w=184: lanes(data, t, w), ring=lambda s=52: ring(t, s), signal=signal, dial=lambda w=170, h=16, dark=False: dial(data, t, w, h, dark))
     css = ":root{" + "".join(f"--{k.replace('_', '-')}:{v};" for k, v in t.items()) + "}"
     for v in a.v:
         html = env.get_template(f"{v}.html.j2").render(d=data, t=t, css=Markup(css), v=v, photo="assets/photo.jpg" if photo.exists() else None, portrait="assets/portrait_4x5.jpg")

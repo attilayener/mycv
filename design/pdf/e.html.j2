@@ -1,6 +1,6 @@
 {% import "_macros.j2" as m with context %}<!doctype html><html lang="de"><head><meta charset="utf-8"><title>{{ d.name }}</title><style>{{ css }}</style><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="e.css"></head><body>
 <header class="card hd">{{ m.photo_el(photo) }}<div class="who"><h1>{{ d.name }}</h1><div class="st">{{ d.title }}</div><p class="ct">{{ d.contact.email }} · {{ d.contact.web }} · {{ d.contact.github }} · {{ d.contact.location }}</p></div><p class="cl">{{ d.claim }}</p></header>
-<section class="card lanesc"><div class="lab">Zeitreise 2001 bis heute</div><div class="legend"><span><i class="dot" style="background:{{ t.work }}"></i>Beruf</span><span><i class="dot" style="background:{{ t.school }}"></i>Ausbildung</span><span><i class="dot" style="background:{{ t.life }}"></i>Hobby</span></div>{{ lanes(176) }}</section>
-<section class="c1"><div class="lab">Beruf</div>{% for e in d.experience %}{{ m.job(e) }}{% endfor %}</section>
-<section class="c2"><div class="lab">Ausbildung</div>{% for e in d.education %}{{ m.job(e, 's') }}{% endfor %}<p class="m" style="font-size:6.8pt;padding-left:3.2mm">{{ d.other_edu }}</p>{{ m.skills(d, t) }}{{ m.langs(d, t) }}<div class="lab" style="margin-top:3mm">Zertifikat</div><p>{{ d.certs[0] }}</p></section>
+<section class="card lanesc"><div class="lab">Zeitreise 2001 bis heute: Zahlen = Beruf, Buchstaben = Ausbildung (siehe Texte)</div>{{ lanes(176) }}</section>
+<section class="c1"><div class="lab">Beruf</div>{% for e in d.experience %}{{ m.job(e, '', loop.index) }}{% endfor %}</section>
+<section class="c2"><div class="lab">Ausbildung</div>{% for e in d.education %}{{ m.job(e, 's', 'abc'[loop.index0]) }}{% endfor %}<p class="m" style="font-size:6.8pt;padding-left:3.2mm">{{ d.other_edu }}</p>{{ m.skills(d, t) }}{{ m.langs(d, t) }}<div class="lab" style="margin-top:3mm">Zertifikat</div><p>{{ d.certs[0] }}</p></section>
 </body></html>
